@@ -1,0 +1,228 @@
+<!DOCTYPE html> <html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#100d1b">
+  <meta name="description" content="A little secret, made with love for Ae.">
+  <title>A Little Secret | For Ae</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+  <div class="background-decor" id="backgroundDecor" aria-hidden="true"></div>
+  <div class="ambient-glow glow-one" aria-hidden="true"></div>
+  <div class="ambient-glow glow-two" aria-hidden="true"></div>
+
+  <!-- One global music controller: it stays alive while screens change. -->
+  <audio id="backgroundAudio" loop preload="none"></audio>
+  <button class="global-music-btn" id="globalMusicBtn" type="button" onclick="toggleMusic()"
+    aria-label="Mute or unmute background music">
+    ♫ <span id="musicStatus">Music on</span>
+  </button>
+
+  <main class="container">
+
+    <!-- SECRET LOGIN: welcome stays hidden until the code is correct. -->
+    <section class="screen active login-screen" id="login">
+      <div class="login-lock">✦</div>
+      <p class="eyebrow">A PRIVATE LITTLE WORLD</p>
+      <h1 class="login-title">A puzzle<br><span>for you.</span></h1>
+      <p class="description">Ae kasih masuk kode di bawah untuk mulai teka teki..</p>
+
+      <form class="login-form" id="loginForm">
+        <label class="sr-only" for="loginInput">Secret code</label>
+        <input id="loginInput" type="password" inputmode="numeric" placeholder="Enter your secret code"
+          autocomplete="off" aria-describedby="loginFeedback">
+        <button class="main-btn" type="submit">Unlock <span>✧</span></button>
+      </form>
+      <p class="feedback" id="loginFeedback" role="status" aria-live="polite"></p>
+      <p class="small-text">Just a little riddle. Especially for Ae. ♡</p>
+    </section>
+
+    <!-- WELCOME: original wording and content preserved. -->
+    <section class="screen" id="welcome">
+      <div class="welcome-decoration">🎀</div>
+      <p class="eyebrow">A LITTLE SECRET FOR YOU Rahel❤️</p>
+      <h1>A Little<br><span>Secret.</span></h1>
+      <p class="description">
+        Hai, Ae! Ada sesuatu yang mungkin ae snd tau.
+        Tapi untuk menemukan itu, Ae harus kasi selesai ini
+        lima petunjuk kecil terlebih dahulu.
+      </p>
+
+      <button class="main-btn" onclick="startMission()">
+        Let's Begin <span>♡</span>
+      </button>
+      <p class="small-text">A little mystery is waiting for you.ae✨</p>
+      <div class="floating-heart">♡</div>
+    </section>
+
+    <!-- LOVE RIDDLES: separate phase; does not modify the original three clues. -->
+    <section class="screen love-screen" id="lovePuzzle">
+      <div class="top-info">
+        <span class="eyebrow">A THOUGHT TO KEEP</span>
+        <span class="level" id="loveLevel">01 / 02</span>
+      </div>
+      <div class="progress">
+        <div class="progress-fill" id="loveProgressFill"></div>
+      </div>
+
+      <div class="puzzle-icon" id="lovePuzzleIcon">♡</div>
+      <p class="eyebrow" id="lovePuzzleLabel">A LITTLE THOUGHT · 01</p>
+      <h2 id="lovePuzzleTitle">Bahasa Yang Sunyi</h2>
+      <p class="description puzzle-description" id="lovePuzzleText"></p>
+
+      <div class="answer-box">
+        <input type="text" id="loveAnswerInput" placeholder="Your answer..." autocomplete="off">
+        <button class="check-btn" id="loveCheckBtn" onclick="checkLoveAnswer()">→</button>
+      </div>
+      <p class="feedback" id="loveFeedback" role="status" aria-live="polite"></p>
+      <p class="small-text">Tidak ada jawaban yang sempurna. Hanya sekadar pemikiran. ♡</p>
+    </section>
+
+    <!-- ORIGINAL TREASURE HUNT PUZZLE SCREEN. Original puzzle copy and answers live in script.js unchanged. -->
+    <section class="screen" id="puzzle">
+      <div class="top-info">
+        <span class="eyebrow">YOUR LITTLE MISSION</span>
+        <span class="level" id="level">01 / 03</span>
+      </div>
+      <div class="progress">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="puzzle-icon" id="puzzleIcon">🔎</div>
+      <p class="eyebrow" id="puzzleLabel">FIRST CLUE</p>
+      <h2 id="puzzleTitle">Who is it?</h2>
+      <p class="description puzzle-description" id="puzzleText">
+        Petunjuk pertama akan muncul di sini.
+      </p>
+      <div class="answer-box">
+        <input type="text" id="answerInput" placeholder="Your answer..." autocomplete="off">
+        <button class="check-btn" id="checkBtn" onclick="checkAnswer()">→</button>
+      </div>
+      <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+      <p class="small-text">Think carefully, Ae! ♡</p>
+    </section>
+
+    <!-- THOUGHTFUL INTERSTITIAL between every correctly answered riddle. -->
+    <section class="screen message-screen" id="messageScreen">
+      <div class="transition-icon" id="messageIcon">✧</div>
+      <p class="eyebrow">A LITTLE MOMENT</p>
+      <h2 id="messageTitle">Take your time.</h2>
+      <p class="description" id="messageText"></p>
+      <div class="loading-dots"><span></span><span></span><span></span></div>
+      <p class="small-text">The next little secret is waiting...</p>
+    </section>
+
+    <!-- ORIGINAL FINAL TRANSITION copy retained. -->
+    <section class="screen" id="transition">
+      <div class="transition-icon">🎁</div>
+      <p class="eyebrow">MISSION COMPLETED</p>
+      <h2>Wait a little...</h2>
+      <p class="description">
+        nice, aee berhasil ketemu semua petunjuk.
+        Tapi ternyata masih ada satu hal yang mau beta sampaikan untuk aee.
+      </p>
+      <div class="loading-dots"><span></span><span></span><span></span></div>
+      <p class="small-text">Preparing something special for you...</p>
+    </section>
+
+    <!-- BIRTHDAY: original message and final cabinet clue retained. -->
+    <section class="screen birthday-screen" id="birthday">
+      <div class="birthday-decor">🎈</div>
+      <div class="birthday-icon">🎂</div>
+      <p class="eyebrow">TODAY IS ALL ABOUT YOU</p>
+      <h1 class="birthday-title">Happy<br><span>Birthday!</span></h1>
+      <h2 class="ae-name">Dear Ae ♡</h2>
+      <div class="birthday-line"></div>
+      <!-- FOUR AE PHOTOS: shown only after every riddle is completed. -->
+      <div class="birthday-gallery" aria-label="Four birthday memories of Ae">
+        <div class="story-photo birthday-photo"><img src="assets/ae1.jpg" alt="Birthday memory of Ae, photo 1"
+            loading="lazy" decoding="async"
+            onerror="this.closest('.story-photo').classList.add('photo-placeholder')"><span class="photo-fallback">A
+            little memory ♡</span></div>
+        <div class="story-photo birthday-photo"><img src="assets/ae2.jpg" alt="Birthday memory of Ae, photo 2"
+            loading="lazy" decoding="async"
+            onerror="this.closest('.story-photo').classList.add('photo-placeholder')"><span class="photo-fallback">A
+            moment to remember ♡</span></div>
+        <div class="story-photo birthday-photo"><img src="assets/ae3.jpg" alt="Birthday memory of Ae, photo 3"
+            loading="lazy" decoding="async"
+            onerror="this.closest('.story-photo').classList.add('photo-placeholder')"><span class="photo-fallback">Today
+            is all about you ♡</span></div>
+        <div class="story-photo birthday-photo"><img src="assets/ae4.jpg" alt="Birthday memory of Ae, photo 4"
+            loading="lazy" decoding="async"
+            onerror="this.closest('.story-photo').classList.add('photo-placeholder')"><span class="photo-fallback">Made
+            with love ♡</span></div>
+      </div>
+
+      <p class="birthday-message">Dari versi kecil yang masih polos sampai tumbuh sebesar sekarang, ada banyak proses yang sudah Rahel lewati.
+         Banyak hal mungkin berubah seiring waktu, tapi semoga kebahagiaan dan hal hal baik selalu mengikuti,termasuk di momen-momen sederhana, bahkan pas ada serius main gitar dengan muka cemberut sekalipun.
+      </p>
+      <p class="birthday-message">
+        Selamat ulang tahun, Aee! Semoga di umur yang baru
+        ini aee selalu menemukan alasan untuk tersenyum,
+        diberikan kesehatan, kebahagiaan, dan dikelilingi
+        orang-orang yang tulus sayang dan menyayangi aee❤️.
+      </p>
+      <p class="birthday-message">
+        Semoga setiap hal baik yang aee doakan
+        perlahan menemukan jalanya.
+        Never stop being you,love 🤍
+      </p>
+
+      <div class="wish-card">
+        <div class="wish-icon">✨</div>
+        <h3>Make a wish!</h3>
+        <p>You deserve beautiful things, today and always.
+          Sebelum lanjut scroll pii bawah, berhenti sebentar buat berdoa dan minta semua hal baik yang Aee harapkan untuk tahun ini.
+        </p>
+      </div>
+
+      <!-- PESAN TERAKHIR -->
+      <div class="final-note">
+        <span>♡ SATU MISI KECIL TERAKHIR ♡</span>
+        <p> sabarr aee masih ada satu hal lee !</p>
+        <strong>
+          Coba aee pii eka terus tanya ekaa:
+          "eka, lu ada simpan apaa di ini dalam lu pun
+          lemari? abis itu aee pi ko cek"
+        </strong>
+        <p class="final-hint">Jangan lupa tanya eka, aee! 🤭</p>
+      </div>
+
+      <p class="ending">With a little love, for someone special. ♡</p>
+      <button class="main-btn video-reveal-btn" type="button" onclick="openSingingVideo()">aturan nya aee buka kado dulu baru klik ini<span>🎥</span></button>
+      <p class="small-text">Kembali ke sini setelah menemukan ae pun hadiah .</p>
+    </section>
+
+    <!-- FINAL PERSONAL SURPRISE: revealed after the physical gift. -->
+    <section class="screen video-screen" id="singingVideo">
+      <div class="birthday-icon">🎤</div>
+      <p class="eyebrow">ONE LAST LITTLE SURPRISE</p>
+      <h1 class="birthday-title">A song<br><span>for you.</span></h1>
+      <h2 class="ae-name">From me, to Ae ♡</h2>
+      <p class="description">Ini ada satu hal lee yg beta mau kasih untuk Ae. Semoga sukaaa.
+        🤍 sarankan ae pake headset sebelum tekan </p>
+      
+<div class="singing-video-wrap">
+ <audio id="singingAudioPlayer" controls preload="metadata" onplay="pauseBirthdayMusic()">
+    <source src="assets/ae-voice.mp3" type="audio/mp3">
+    Browser kamu belum mendukung pemutaran audio.
+  </audio>
+</div>
+
+<p class="small-text">A little voice message, just for you Rahel. ♡</p>
+
+      <button class="main-btn secondary-btn" type="button" onclick="returnToBirthday()">Kembali ke ucapan ulang tahun
+        ♡</button>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
